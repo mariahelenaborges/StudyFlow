@@ -1,17 +1,10 @@
-const fs = require("fs");
-const path = require("path");
+require("dotenv").config();
 const { Sequelize } = require("sequelize");
 
-
-const pastaBanco = path.join(__dirname, "..", "database");
-
-if (!fs.existsSync(pastaBanco)) {
-    fs.mkdirSync(pastaBanco, { recursive: true });
-}
-const sequelize = new Sequelize({
-    dialect: "sqlite",
-    storage: path.join(pastaBanco, "studyflow.sqlite")
+const sequelize = new Sequelize(process.env.DATABASE_URL, {
+    dialect: "postgres",
+    logging: false,
+    dialectOptions: { ssl: { require: true, rejectUnauthorized: false } }
 });
-
 
 module.exports = sequelize;

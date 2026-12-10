@@ -28,10 +28,18 @@ Calendario.belongsTo(CadastroEstudante, {
   as: "estudante"
 });
 
+const Etapa = require("./Etapa");
+Atividade.hasMany(Etapa, {
+    foreignKey: { name: "atividadeId", allowNull: false },
+    as: "etapas",
+    onDelete: "CASCADE"
+});
+Etapa.belongsTo(Atividade, { foreignKey: "atividadeId", as: "atividade" });
 
 module.exports = {
   sequelize,
   CadastroEstudante,
   Atividade,
-  Calendario
+  Calendario,
+  Etapa
 };

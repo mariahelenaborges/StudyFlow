@@ -70,7 +70,8 @@
 
     <main class="container-cadastro" id="conteudo-principal" tabindex="-1">
         <h1>Criar Conta</h1>
-        <form action="/estudante/salvar" method="POST">
+        {{#if erro}}<p role="alert" style="color:#c0392b;">{{erro}}</p>{{/if}}
+        <form action="/cadastro" method="POST">
             <label for="nome">Nome Completo:</label>
             <input type="text" id="nome" name="nome" autocomplete="name" required placeholder="ex: Havana Queen Linda">
 
@@ -82,6 +83,8 @@
             <label for="curso">Curso / Área de Estudo:</label>
             <input type="text" id="curso" name="curso" placeholder="ex: Programação, PP2, ...">
 
+            <label for="senha">Senha:</label>
+            <input type="password" id="senha" name="senha" autocomplete="new-password" minlength="6" required>
 
             <button type="submit" class="btn-submit">Finalizar Cadastro</button>
         </form>

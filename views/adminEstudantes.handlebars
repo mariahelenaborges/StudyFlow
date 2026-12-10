@@ -1,0 +1,23 @@
+<main class="container" id="conteudo-principal" tabindex="-1">
+    <div class="card-principal"><h1>Estudantes cadastrados</h1></div>
+    <div class="lista">
+        {{#each estudantes}}
+        <div class="item">
+            <div>
+                <strong>{{nome}}</strong>
+                <p>{{email}} | {{curso}}</p>
+                <p>Perfil: {{papel}}</p>
+            </div>
+            <div class="acoes">
+                <a href="/admin/estudantes/{{id}}/editar" class="btn amarelo">Editar</a>
+                <form action="/admin/estudantes/{{id}}/papel" method="POST">
+                    <button class="btn cinza">Mudar perfil</button>
+                </form>
+                <form action="/admin/estudantes/{{id}}/excluir" method="POST" onsubmit="return confirm('Excluir esta conta permanentemente?')">
+                    <button class="btn vermelho">Excluir</button>
+                </form>
+            </div>
+        </div>
+        {{/each}}
+    </div>
+</main>

@@ -4,10 +4,16 @@ const router = express.Router();
 const CadastroEstudante = require("../models/CadastroEstudante");
 
 router.get("/", async (req, res) => {
-    const estudantes = await CadastroEstudante.findAll();
-    res.render("cadastroHome", { estudantes, layout: false });
+    let estudantes = [];
+    if (req.user && req.user.papel === "admin") {
+        estudantes = await CadastroEstudante.findAll({
+            attributes: ["id", "nome", "email", "curso", "papel"],
+            order: [["nome", "ASC"]],
+            raw: true
+        });
+    }
+    res.render("cadastroHome", { layout: false, estudantes });
 });
-
 
 router.get("/estudante/novo", (req, res) => {
     res.render("cadastroCriar", { layout: false });

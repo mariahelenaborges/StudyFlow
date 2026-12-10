@@ -1,0 +1,40 @@
+<main class="container" id="conteudo-principal" tabindex="-1">
+    <div class="card-principal">
+        <h1>Modo Pomodoro</h1>
+        <p id="fase" role="status">Foco</p>
+        <div id="tempo" class="tempo">25:00</div>
+        <p>Ciclos de foco concluídos: <strong id="ciclos">0</strong></p>
+        <button type="button" id="iniciar" class="btn azul">Iniciar</button>
+        <button type="button" id="pular" class="btn amarelo">Pular fase</button>
+        <button type="button" id="zerar" class="btn cinza">Zerar</button>
+        <button type="button" id="tema" class="btn cinza" aria-pressed="false">Modo escuro</button>
+    </div>
+
+    <div class="form-box">
+        <h2>Micro-tarefas</h2>
+        {{#if atividades.length}}
+        <form>
+            <label for="tarefa-foco">Tarefa em foco</label>
+            <select id="tarefa-foco">
+                {{#each atividades}}
+                <option value="{{id}}" {{#if selecionada}}selected{{/if}}>{{nome}}</option>
+                {{/each}}
+            </select>
+        </form>
+        {{#each atividades}}
+        <ul class="etapas" data-tarefa="{{id}}" hidden>
+            {{#each etapas}}
+            <li>
+                <label><input type="checkbox" data-etapa="{{id}}" {{#if concluida}}checked{{/if}}> {{titulo}}</label>
+            </li>
+            {{else}}
+            <li>Sem etapas. <a href="/tarefas">Divida a tarefa</a></li>
+            {{/each}}
+        </ul>
+        {{/each}}
+        {{else}}
+        <p>Nenhuma tarefa pendente. <a href="/tarefas">Criar tarefa</a></p>
+        {{/if}}
+    </div>
+</main>
+<script src="/js/pomodoro.js"></script>

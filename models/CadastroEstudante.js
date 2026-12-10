@@ -14,7 +14,9 @@ const CadastroEstudante = sequelize.define("CadastroEstudante", {
   curso: {
     type: DataTypes.STRING,
     allowNull: true
-  }
+  },
+  senha: { type: DataTypes.STRING, allowNull: false },
+  papel: { type: DataTypes.STRING, allowNull: false, defaultValue: "aluno" }
 });
 
 
