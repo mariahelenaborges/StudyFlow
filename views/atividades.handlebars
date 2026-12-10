@@ -6,6 +6,8 @@
   {{#if atividades.length}}
     <div class="card-principal">
       <h1>Minhas Atividades</h1>
+        <p>Progresso geral: {{progressoGeral}}%</p>
+        <progress class="barra" max="100" value="{{progressoGeral}}" aria-label="Progresso geral"></progress>
     </div>
 
 
@@ -28,8 +30,39 @@
               <input type="hidden" name="id" value="{{id}}">
               <button type="submit" class="btn vermelho">Excluir</button>
             </form>
+
+            <div class="tarefa">  
+              <a href="/pomodoro?tarefa={{id}}" class="btn azul">Focar</a>
+            </div>
           </div>
         </div>
+        <progress class="barra" max="100" value="{{progresso}}" aria-label="Progresso de {{nome}}"></progress>
+<p>{{progresso}}%</p>
+<ul class="etapas">
+    {{#each etapas}}
+    <li>
+        <span class="{{#if concluida}}feita{{/if}}">{{titulo}}</span>
+        <div class="acoes">
+            <form action="/tarefas/etapas/{{id}}/alternar" method="POST">
+                <button class="btn cinza">{{#if concluida}}Reabrir{{else}}Concluir{{/if}}</button>
+            </form>
+            <form action="/tarefas/etapas/{{id}}/excluir" method="POST">
+                <button class="btn vermelho">Excluir</button>
+            </form>
+        </div>
+    </li>
+    {{/each}}
+</ul>
+<form action="/tarefas/{{id}}/etapas" method="POST" class="nova-etapa">
+    <input type="text" name="titulo" placeholder="Nova etapa" aria-label="Nova etapa" required>
+    <button class="btn azul">Adicionar</button>
+</form>
+{{#unless total}}
+<form action="/tarefas/{{id}}/concluir" method="POST">
+    <button class="btn cinza">{{#if concluida}}Reabrir tarefa{{else}}Concluir tarefa{{/if}}</button>
+</form>
+{{/unless}}
+</div>
       {{/each}}
     </div>
 

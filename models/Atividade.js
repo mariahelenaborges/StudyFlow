@@ -18,7 +18,12 @@ const Atividade = sequelize.define("Atividade", {
   entrega: {
     type: DataTypes.STRING,
     allowNull: false
-  }
+  },
+  concluida: {
+    type: DataTypes.BOOLEAN,
+    allowNull: false,
+    defaultValue: false
+}
 });
 
 

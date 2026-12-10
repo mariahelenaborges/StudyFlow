@@ -1,78 +1,43 @@
-
 const express = require("express");
 const router = express.Router();
-
-
 const Calendario = require("../models/Calendario");
-
+const { filtroDono } = require("../middlewares/autorizacao");
 
 async function renderizarCalendario(req, res, ano, mes) {
-
-
     try {
-
-
         const atividades = await Calendario.findAll({
+            where: filtroDono(req),
             raw: true
         });
 
-
         const primeiroDia = new Date(ano, mes - 1, 1);
         const ultimoDia = new Date(ano, mes, 0);
-
-
         const diasNoMes = ultimoDia.getDate();
         const inicioSemana = primeiroDia.getDay();
-
-
         const calendario = [];
         let diaAtual = 1;
 
-
         for (let linha = 0; linha < 6; linha++) {
-
-
             const semana = [];
-
-
             for (let coluna = 0; coluna < 7; coluna++) {
-
-
                 if ((linha === 0 && coluna < inicioSemana) || diaAtual > diasNoMes) {
-
-
                     semana.push(null);
-
-
                 } else {
-
-
                     const dataFormatada =
                         `${ano}-${String(mes).padStart(2, "0")}-${String(diaAtual).padStart(2, "0")}`;
-
-
                     const atividadesDia = atividades.filter(
                         atividade => atividade.data === dataFormatada
                     );
-
-
                     semana.push({
                         numero: diaAtual,
                         atividades: atividadesDia
                     });
-
-
                     diaAtual++;
                 }
             }
-
-
             calendario.push(semana);
-
-
             if (diaAtual > diasNoMes) break;
         }
-
 
         const meses = [
             "Janeiro", "Fevereiro", "Março", "Abril",
@@ -80,26 +45,19 @@ async function renderizarCalendario(req, res, ano, mes) {
             "Setembro", "Outubro", "Novembro", "Dezembro"
         ];
 
-
         let mesAnterior = mes - 1;
         let anoAnterior = ano;
-
-
         if (mesAnterior < 1) {
             mesAnterior = 12;
             anoAnterior--;
         }
 
-
         let proximoMes = mes + 1;
         let proximoAno = ano;
-
-
         if (proximoMes > 12) {
             proximoMes = 1;
             proximoAno++;
         }
-
 
         res.render("atividades/calendario", {
             calendario,
@@ -110,86 +68,46 @@ async function renderizarCalendario(req, res, ano, mes) {
             proximoMes,
             proximoAno
         });
-
-
     } catch (erro) {
-
-
         console.log(erro);
         res.send("Erro ao carregar o calendário.");
-
-
     }
 }
 
 router.post("/add", async (req, res) => {
-
-
     try {
-
-
         await Calendario.create({
             titulo: req.body.titulo,
             descricao: req.body.descricao,
             data: req.body.data,
             horario: req.body.horario,
-            estudanteId: req.body.estudanteId || null
+            estudanteId: req.user.id
         });
-
-
         res.redirect("/atividades");
-
-
     } catch (erro) {
-
-
         console.log(erro);
         res.send("Erro ao adicionar atividade.");
-
-
     }
 });
 
 router.get("/editar/:id", async (req, res) => {
-
-
     try {
-
-
-        const atividade = await Calendario.findByPk(
-            req.params.id,
-            {
-                raw: true
-            }
-        );
-
-
+        const atividade = await Calendario.findOne({
+            where: { id: req.params.id, ...filtroDono(req) },
+            raw: true
+        });
         if (!atividade) {
             return res.redirect("/atividades");
         }
-
-
-        res.render("atividades/editarCalendario", {
-            atividade
-        });
-
-
+        res.render("atividades/editarCalendario", { atividade });
     } catch (erro) {
-
-
         console.log(erro);
         res.send("Erro ao buscar atividade.");
-
-
     }
 });
 
 router.post("/editar", async (req, res) => {
-
-
     try {
-
-
         await Calendario.update(
             {
                 titulo: req.body.titulo,
@@ -199,79 +117,42 @@ router.post("/editar", async (req, res) => {
             },
             {
                 where: {
-                    id: req.body.id
+                    id: req.body.id,
+                    ...filtroDono(req)
                 }
             }
         );
-
-
         res.redirect("/atividades");
-
-
     } catch (erro) {
-
-
         console.log(erro);
         res.send("Erro ao editar atividade.");
-
-
     }
 });
 
 router.post("/deletar/:id", async (req, res) => {
-
-
     try {
-
-
         await Calendario.destroy({
             where: {
-                id: req.params.id
+                id: req.params.id,
+                ...filtroDono(req)
             }
         });
-
-
         res.redirect("/atividades");
-
-
     } catch (erro) {
-
-
         console.log(erro);
         res.send("Erro ao excluir atividade.");
-
-
     }
 });
 
 router.get("/", async (req, res) => {
-
-
     const hoje = new Date();
-
-
-    await renderizarCalendario(
-        req,
-        res,
-        hoje.getFullYear(),
-        hoje.getMonth() + 1
-    );
+    await renderizarCalendario(req, res, hoje.getFullYear(), hoje.getMonth() + 1);
 });
 
 router.get("/:ano/:mes", async (req, res) => {
-
-
     const ano = parseInt(req.params.ano);
     const mes = parseInt(req.params.mes);
-
-
-    await renderizarCalendario(
-        req,
-        res,
-        ano,
-        mes
-    );
+    await renderizarCalendario(req, res, ano, mes);
 });
-
 
 module.exports = router;
